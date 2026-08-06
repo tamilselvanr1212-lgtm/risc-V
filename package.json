@@ -1,0 +1,9 @@
+{
+  "name": "riscv-pipeline-visualizer",
+  "version": "1.0.0",
+  "description": "RV32I 5-stage pipeline visualizer — static frontend + Netlify Function backend (hazard detection & forwarding unit).",
+  "private": true,
+  "scripts": {
+    "dev": "netlify dev"
+  }
+}

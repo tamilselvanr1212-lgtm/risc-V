@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RV32I Pipeline Visualizer — Module Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Loop TS · Capstone Demo</p>
+      <h1>RV32I <span>5-Stage Pipeline</span> Module Dashboard</h1>
+      <p class="sub">Four modules, four tabs. Every hazard/forward/stall/flush decision is still computed entirely by the backend — the dashboard just gives each module its own room to explain itself.</p>
+    </div>
+    <div class="header-right">
+      <div class="badge" id="cpiBadge">CPI —</div>
+      <button id="themeBtn" class="iconbtn" title="Toggle light/dark theme">☾</button>
+    </div>
+  </header>
+
+  <!-- ============ TAB BAR ============ -->
+  <nav class="tabbar" id="tabbar">
+    <button class="tabbtn active" data-tab="overview"><span class="tnum">00</span>Overview</button>
+    <button class="tabbtn" data-tab="module1"><span class="tnum">01</span>Module 1 · Pipeline Core</button>
+    <button class="tabbtn" data-tab="module2"><span class="tnum">02</span>Module 2 · Hazard &amp; Forwarding</button>
+    <button class="tabbtn" data-tab="module3"><span class="tnum">03</span>Module 3 · Live Simulator</button>
+    <button class="tabbtn" data-tab="module4"><span class="tnum">04</span>Module 4 · Assembler</button>
+    <button class="tabbtn" data-tab="results"><span class="tnum">05</span>Results &amp; Analytics</button>
+  </nav>
+
+  <!-- ============ TAB: OVERVIEW ============ -->
+  <section class="tabpanel active" id="tab-overview">
+    <div class="hero-row">
+      <div class="hero-copy">
+        <p class="kicker">System Architecture</p>
+        <h2>One pipeline, split into four independently explainable modules</h2>
+        <p class="lead">The frontend never computes a hazard decision. It POSTs the current pipeline state to a backend function that owns the pipeline core, the hazard unit, and the assembler — then renders whatever comes back. Each module below gets its own tab so it can be explained, and demoed, on its own.</p>
+      </div>
+      <div class="hero-flow">
+        <div class="flow-step"><span class="fnum">1</span>Frontend sends state</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="fnum">2</span>Backend advances 1 cycle</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step"><span class="fnum">3</span>Frontend renders result</div>
+      </div>
+    </div>
+
+    <div class="module-grid">
+      <button class="module-card" data-goto="module1">
+        <div class="mc-top"><span class="mc-icon">▤</span><span class="mc-tag">Module 1</span></div>
+        <h3>Pipeline Core</h3>
+        <p>Shifts instructions IF → ID → EX → MEM → WB, one clock at a time. The 5-stage datapath itself.</p>
+        <span class="mc-cta">Explore Module 1 →</span>
+      </button>
+      <button class="module-card" data-goto="module2">
+        <div class="mc-top"><span class="mc-icon">⇄</span><span class="mc-tag">Module 2</span></div>
+        <h3>Hazard &amp; Forwarding Unit</h3>
+        <p>Watches every cycle for RAW hazards and decides: proceed, forward, stall, or flush.</p>
+        <span class="mc-cta">Explore Module 2 →</span>
+      </button>
+      <button class="module-card" data-goto="module3">
+        <div class="mc-top"><span class="mc-icon">▶</span><span class="mc-tag">Module 3</span></div>
+        <h3>Live Simulator</h3>
+        <p>The interactive visualizer — step, run, rewind, and watch every module react in real time.</p>
+        <span class="mc-cta">Open Simulator →</span>
+      </button>
+      <button class="module-card" data-goto="module4">
+        <div class="mc-top"><span class="mc-icon">⌨</span><span class="mc-tag">Module 4</span></div>
+        <h3>Assembler</h3>
+        <p>Validates and compiles a small RV32I-style program of your own into instruction objects.</p>
+        <span class="mc-cta">Write a Program →</span>
+      </button>
+    </div>
+
+    <div class="panel" style="margin-top:18px">
+      <h2>What happens in one cycle</h2>
+      <div class="cycle-explainer">
+        <div class="ce-step"><b>1.</b> Module 3 sends the current pipeline state + program to the backend.</div>
+        <div class="ce-step"><b>2.</b> Module 2 inspects ID/EX/MEM and decides: normal / forward / stall / flush.</div>
+        <div class="ce-step"><b>3.</b> Module 1 shifts every stage accordingly and applies the write-back.</div>
+        <div class="ce-step"><b>4.</b> The new state, plus a plain-English log line, comes back and Module 3 renders it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: MODULE 1 — PIPELINE CORE ============ -->
+  <section class="tabpanel" id="tab-module1">
+    <p class="kicker">Module 1</p>
+    <h2>Pipeline Core — the 5-stage datapath</h2>
+    <p class="lead">Every cycle, the core shifts each stage's contents one step to the right and fetches a new instruction into IF — unless Module 2 tells it to stall or flush instead.</p>
+
+    <div class="stage-explain-grid">
+      <div class="se-card" style="border-color:#8FD8FF"><div class="se-code" style="color:#8FD8FF">IF</div><h4>Instruction Fetch</h4><p>Reads <code>program[fetchPtr]</code> and advances the pointer.</p></div>
+      <div class="se-card" style="border-color:#8EFFD0"><div class="se-code" style="color:#8EFFD0">ID</div><h4>Decode / Reg Read</h4><p>Identifies rs1/rs2/rd. This is where Module 2 inspects the instruction.</p></div>
+      <div class="se-card" style="border-color:#FFD28F"><div class="se-code" style="color:#FFD28F">EX</div><h4>Execute / ALU</h4><p>Does the arithmetic, or resolves a branch's taken/not-taken outcome.</p></div>
+      <div class="se-card" style="border-color:#D38FFF"><div class="se-code" style="color:#D38FFF">MEM</div><h4>Memory Access</h4><p><code>LW</code> reads data memory here; <code>SW</code> writes it.</p></div>
+      <div class="se-card" style="border-color:#FF8F8F"><div class="se-code" style="color:#FF8F8F">WB</div><h4>Write Back</h4><p>Result lands in the register file. The instruction retires.</p></div>
+    </div>
+
+    <div class="panels" style="margin-top:18px">
+      <div class="panel">
+        <h2>State this module owns</h2>
+        <pre class="code-block">{
+  pipe: { IF, ID, EX, MEM, WB },   // one instruction object per stage, or null
+  regs: [x0 .. x15],
+  mem:  [16 data words],
+  fetchPtr: 3,                     // index of the next instruction to fetch
+  cycle: 7,
+  retired: 4,
+  finished: false
+}</pre>
+        <p class="fine">This whole object travels back to the frontend after every step — nothing about it lives only in the backend's memory between requests.</p>
+      </div>
+      <div class="panel">
+        <h2>Live snapshot</h2>
+        <p class="fine" style="margin-top:-6px">Mirrors whatever is currently loaded in Module 3 — open the Simulator tab to drive it.</p>
+        <div class="mini-stage-row" id="m1MiniStages"></div>
+        <div class="stats" id="m1MiniStats" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: MODULE 2 — HAZARD & FORWARDING ============ -->
+  <section class="tabpanel" id="tab-module2">
+    <p class="kicker">Module 2</p>
+    <h2>Hazard &amp; Forwarding Unit</h2>
+    <p class="lead">On every cycle this module looks at what's about to sit in ID, EX, and MEM and makes exactly one decision before Module 1 is allowed to shift anything.</p>
+
+    <div class="decision-grid">
+      <div class="dc-card" style="--dc:var(--green)">
+        <div class="dc-head">↗ FORWARD</div>
+        <p>The producing instruction is in EX or MEM and about to write the register ID needs. Route the value straight into the ALU input — no stall.</p>
+        <div class="dc-src">Sources: <b>EX/MEM</b> latch, <b>MEM/WB</b> latch</div>
+      </div>
+      <div class="dc-card" style="--dc:var(--amber)">
+        <div class="dc-head">⏸ STALL</div>
+        <p>The producer in EX is a <code>LW</code> — its value won't exist until MEM finishes. Freeze IF/ID for one cycle and insert a bubble into EX.</p>
+        <div class="dc-src">Trigger: load-use hazard</div>
+      </div>
+      <div class="dc-card" style="--dc:var(--red)">
+        <div class="dc-head">✕ FLUSH</div>
+        <p>A <code>BEQ</code> in EX resolves taken. The two wrong-path instructions already in IF/ID are squashed and fetch redirects to the target.</p>
+        <div class="dc-src">Trigger: taken branch, resolved in EX</div>
+      </div>
+      <div class="dc-card" style="--dc:var(--cyan)">
+        <div class="dc-head">→ PROCEED</div>
+        <p>No dependency, no branch. Every stage shifts right normally — the default case, most cycles in most programs.</p>
+        <div class="dc-src">No hazard detected</div>
+      </div>
+    </div>
+
+    <div class="panels" style="margin-top:18px">
+      <div class="panel">
+        <h2>Decision logic (simplified)</h2>
+        <pre class="code-block">if (EX.type === LOAD && needs(EX.rd))     → STALL
+else if (EX.rd  needed by ID)             → FORWARD from EX/MEM
+else if (MEM.rd needed by ID)             → FORWARD from MEM/WB
+else if (EX.type === BRANCH && taken)     → FLUSH, refetch @ target
+else                                       → PROCEED</pre>
+        <p class="fine">This runs fresh every single cycle — the unit has no memory of past decisions.</p>
+      </div>
+      <div class="panel">
+        <h2>Live status</h2>
+        <p class="fine" style="margin-top:-6px">Reflects the most recent step taken in Module 3.</p>
+        <div id="m2LiveBadge" class="m2-badge">watching — open the Simulator tab</div>
+        <div id="m2LiveLog" class="log" style="margin-top:14px">No cycles run yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: MODULE 3 — LIVE SIMULATOR ============ -->
+  <section class="tabpanel" id="tab-module3">
+    <p class="kicker">Module 3</p>
+    <h2>Live Simulator</h2>
+    <p class="lead">Drives Modules 1 and 2 over the network, one cycle per request, and renders exactly what comes back.</p>
+
+    <div class="panel program-panel">
+      <div class="program-row">
+        <label for="programSelect">Program</label>
+        <select id="programSelect"></select>
+        <span class="prog-blurb" id="progBlurb"></span>
+      </div>
+      <div class="custom-note" id="customNote">
+        Custom programs are written in <b>Module 4 · Assembler</b> — assemble one there and it loads here automatically.
+        <button id="gotoAssemblerBtn" class="linklike">Open Assembler →</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="primary" id="stepBtn">Step ▸</button>
+      <button id="stepBackBtn">◂ Back</button>
+      <button id="runEndBtn">Run to End ▸▸▸</button>
+      <button id="playBtn">Auto-Play ▸▸</button>
+      <div class="speed-wrap">
+        <label for="speedRange">Speed</label>
+        <input type="range" id="speedRange" min="150" max="1600" step="50" value="700">
+      </div>
+      <button id="resetBtn">Reset ⟲</button>
+      <button id="exportBtn">Export CSV ⬇</button>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background:#1c3a52;border:1px solid #8fd8ff"></span>IF</span>
+      <span><span class="dot" style="background:#1c4a3f;border:1px solid #8effd0"></span>ID</span>
+      <span><span class="dot" style="background:#4a3a1c;border:1px solid #ffd28f"></span>EX</span>
+      <span><span class="dot" style="background:#3a1c4a;border:1px solid #d38fff"></span>MEM</span>
+      <span><span class="dot" style="background:#4a1c1c;border:1px solid #ff8f8f"></span>WB</span>
+      <span><span class="dot" style="background:transparent;border:1px dashed #3a4658"></span>Bubble</span>
+      <span style="color:var(--green)">↗ Forward</span>
+      <span style="color:var(--amber)">Stall</span>
+      <span style="color:var(--red)">✕ Flush</span>
+      <span class="hint">Shortcuts: <kbd>Space</kbd> step · <kbd>B</kbd> back · <kbd>P</kbd> play · <kbd>R</kbd> reset</span>
+    </div>
+
+    <div class="stage-row" id="stageRow"></div>
+
+    <div class="panels">
+      <div class="panel">
+        <h2>Cycle × Instruction Diagram</h2>
+        <div style="overflow-x:auto;"><table class="grid" id="gridTable"></table></div>
+        <div class="log" id="log"></div>
+      </div>
+      <div class="panel">
+        <h2>Register File</h2>
+        <div class="reg-grid" id="regGrid"></div>
+
+        <h2 style="margin-top:16px">Data Memory</h2>
+        <div class="mem-grid" id="memGrid"></div>
+
+        <div class="stats">
+          <div class="stat"><div class="v" id="statCycle">0</div><div class="l">Cycles</div></div>
+          <div class="stat"><div class="v" id="statDone">0</div><div class="l">Retired</div></div>
+          <div class="stat"><div class="v" id="statStall">0</div><div class="l">Stalls</div></div>
+          <div class="stat"><div class="v" id="statFwd">0</div><div class="l">Forwards</div></div>
+          <div class="stat"><div class="v" id="statFlush">0</div><div class="l">Flushes</div></div>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Program progress</span><span id="progressText">0 / 0</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+
+        <h2 style="margin-top:16px">CPI Over Time</h2>
+        <svg id="cpiSpark" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
+
+        <div class="prog">Program (loaded from backend):<br><span id="progList">loading…</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: MODULE 4 — ASSEMBLER ============ -->
+  <section class="tabpanel" id="tab-module4">
+    <p class="kicker">Module 4</p>
+    <h2>Assembler</h2>
+    <p class="lead">A small server-side assembler. Write RV32I-style instructions below — they're parsed and validated by the backend before Module 1 will ever run them.</p>
+
+    <div class="panels">
+      <div class="panel">
+        <h2>Write a program</h2>
+        <textarea id="customText" rows="10" spellcheck="false" placeholder="ADDI x1,x0,5&#10;ADDI x2,x0,10&#10;ADD x3,x1,x2&#10;LW x4,0(x3)&#10;SW x4,4(x3)&#10;BEQ x1,x2,0"></textarea>
+        <div id="assembleErrors" class="assemble-errors"></div>
+        <button id="assembleBtn" class="primary" style="margin-top:12px">Assemble &amp; Load into Simulator ▸</button>
+      </div>
+      <div class="panel">
+        <h2>Instruction set</h2>
+        <table class="isa-table">
+          <tr><th>Mnemonic</th><th>Effect</th></tr>
+          <tr><td><code>ADDI xd,xs1,imm</code></td><td>xd = xs1 + imm</td></tr>
+          <tr><td><code>ADD xd,xs1,xs2</code></td><td>xd = xs1 + xs2</td></tr>
+          <tr><td><code>SUB xd,xs1,xs2</code></td><td>xd = xs1 − xs2</td></tr>
+          <tr><td><code>LW xd,off(xs1)</code></td><td>xd = mem[xs1 + off]</td></tr>
+          <tr><td><code>SW xs2,off(xs1)</code></td><td>mem[xs1 + off] = xs2</td></tr>
+          <tr><td><code>BEQ xs1,xs2,target</code></td><td>if xs1 == xs2, jump to instruction index target</td></tr>
+        </table>
+        <p class="fine">Registers are <code>x0</code>–<code>x15</code> (<code>x0</code> is hardwired to 0). Max 12 lines. A 300-cycle safety cap protects against an always-taken backward branch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAB: RESULTS & ANALYTICS ============ -->
+  <section class="tabpanel" id="tab-results">
+    <p class="kicker">Results &amp; Analytics</p>
+    <h2>Compare all four programs, live</h2>
+    <p class="lead">This runs each built-in program through the real backend, start to finish, and reports the actual cycles / stalls / forwards / flushes / CPI it produced — not pre-baked numbers.</p>
+
+    <button class="primary" id="runComparisonBtn" style="margin-bottom:16px">Run Full Comparison ▸</button>
+    <span id="resultsStatus" class="fine"></span>
+
+    <div class="panels">
+      <div class="panel">
+        <h2>CPI by Program</h2>
+        <svg id="cpiBarChart" viewBox="0 0 560 300" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="panel">
+        <h2>Stalls / Forwards / Flushes</h2>
+        <svg id="breakdownChart" viewBox="0 0 560 300" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px">
+      <h2>Detailed results</h2>
+      <div style="overflow-x:auto;">
+        <table class="grid" id="resultsTable"><tr><td class="fine" style="border:none;padding:8px 0">Run the comparison to populate this table.</td></tr></table>
+      </div>
+    </div>
+  </section>
+
+  <footer id="apiFooter">RV32I pipelined datapath — hazard detection &amp; forwarding computed by <code>/.netlify/functions/step</code>.</footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
